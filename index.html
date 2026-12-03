@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد CVC طبیعت</title>
+    <!-- فونت وزیرمتن برای تایپوگرافی استاندارد فارسی -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* انیمیشن نرم برای چک‌باکس و باز شدن کشوها */
+        .checkbox-wrapper input:checked + div {
+            background-color: #059669;
+            border-color: #059669;
+        }
+        .checkbox-wrapper input:checked + div svg {
+            stroke-dashoffset: 0;
+        }
+        .check-svg {
+            stroke-dasharray: 24;
+            stroke-dashoffset: 24;
+            transition: stroke-dashoffset 0.25s ease-in-out;
+        }
+        /* استایل پرینت برای خروجی گزارش */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff;
+            }
+            .phase-body {
+                display: block !important;
+            }
+            .tip-drawer {
+                display: block !important;
+            }
+        }
+        /* اسکرول‌بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- هدر مدیریتی (Executive Header) -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- عنوان و توضیح کوتاه -->
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="p-2.5 bg-brand-600/20 border border-brand-500/30 rounded-xl text-brand-400 shrink-0 mt-1 sm:mt-0">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                            داشبورد CVC طبیعت
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                            مبتنی بر دستورالعمل کارگروه صندوق‌های پژوهش و فناوری (rtfunds.ir) و بند (ت) ماده ۱۱ قانون جهش تولید دانش‌بنیان (etebar14.ir)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- دکمه‌های عملیاتی هدر -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        خروجی پشتیبان (JSON)
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        بازیابی فایل
+                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-brand-600 hover:bg-brand-500 text-white shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        چاپ / PDF گزارش
+                    </button>
+                    <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 transition" title="بازنشانی تمام تیک‌ها و یادداشت‌ها">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        بازنشانی
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- بدنه اصلی داشبورد -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- کارت‌های خلاصه وضعیت و گلوگاه‌ها (KPI Cards) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- پیشرفت کل -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">پیشرفت کل پروژه (هر دو فاز)</span>
+                    <span id="overall-percent-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">۰٪</span>
+                </div>
+                <div class="my-3 flex items-baseline gap-2">
+                    <span id="overall-completed-count" class="text-2xl font-extrabold text-slate-900">۰</span>
+                    <span class="text-xs text-slate-500">از <span id="overall-total-count">۰</span> اقدام تکمیل شده</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div id="overall-progress-bar" class="bg-brand-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- وضعیت چک‌لیست ۱ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">چک‌لیست ۱: مجوز CVC</span>
+                    <span id="tab1-percent-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">۰٪</span>
+                </div>
+                <div class="my-3 flex items-baseline gap-2">
+                    <span id="tab1-completed-count" class="text-2xl font-extrabold text-slate-900">۰</span>
+                    <span class="text-xs text-slate-500">از <span id="tab1-total-count">۰</span> مرحله مجوز</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div id="tab1-progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- وضعیت چک‌لیست ۲ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">چک‌لیست ۲: اعتبار مالیاتی</span>
+                    <span id="tab2-percent-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">۰٪</span>
+                </div>
+                <div class="my-3 flex items-baseline gap-2">
+                    <span id="tab2-completed-count" class="text-2xl font-extrabold text-slate-900">۰</span>
+                    <span class="text-xs text-slate-500">از <span id="tab2-total-count">۰</span> مرحله طرح</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div id="tab2-progress-bar" class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- خلاصه وضعیت و گلوگاه‌های حیاتی -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50/70 rounded-2xl p-4 shadow-sm border border-amber-200/80 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        گلوگاه‌ها و اقدامات حیاتی باقی‌مانده
+                    </span>
+                </div>
+                <div class="my-2">
+                    <div class="flex items-baseline gap-2">
+                        <span id="critical-remaining-count" class="text-2xl font-extrabold text-amber-950">۰</span>
+                        <span class="text-xs text-amber-800">مورد حیاتی (دارای ریسک رد پرونده/ممیزی)</span>
+                    </div>
+                    <p id="next-bottleneck-text" class="text-[11px] text-amber-800/90 mt-1.5 line-clamp-2 leading-relaxed">
+                        در حال محاسبه گلوگاه بعدی...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- نوار انتخاب تب‌های اصلی -->
+        <section class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200/80 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <button id="btn-tab-1" onclick="switchTab('tab1')" class="flex items-center justify-between p-3.5 rounded-xl border-2 transition-all text-right">
+                    <div class="flex items-center gap-3">
+                        <span id="badge-num-1" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0">۱</span>
+                        <div>
+                            <div class="font-bold text-sm sm:text-base">چک‌لیست ۱: دریافت مجوز تأسیس و فعالیت CVC</div>
+                            <div class="text-xs opacity-80 mt-0.5">مسیر کارگروه صندوق‌های پژوهش و فناوری (rtfunds.ir)</div>
+                        </div>
+                    </div>
+                    <span id="pill-tab-1" class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">۰ / ۰</span>
+                </button>
+
+                <button id="btn-tab-2" onclick="switchTab('tab2')" class="flex items-center justify-between p-3.5 rounded-xl border-2 transition-all text-right">
+                    <div class="flex items-center gap-3">
+                        <span id="badge-num-2" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0">۲</span>
+                        <div>
+                            <div class="font-bold text-sm sm:text-base">چک‌لیست ۲: ثبت پروژه و دریافت اعتبار مالیاتی</div>
+                            <div class="text-xs opacity-80 mt-0.5">بند (ت) ماده ۱۱ قانون جهش تولید دانش‌بنیان (etebar14.ir)</div>
+                        </div>
+                    </div>
+                    <span id="pill-tab-2" class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">۰ / ۰</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- نوار جستجو و فیلتر بر اساس واحد سازمانی و وضعیت -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- جستجو -->
+                <div class="relative flex-1">
+                    <input type="text" id="search-input" oninput="handleFilterChange()" placeholder="جستجو در عنوان اقدام، مدارک، نکات ممیزی یا یادداشت‌های شخصی..." class="w-full pl-4 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+
+                <!-- فیلتر وضعیت -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <select id="status-filter" onchange="handleFilterChange()" class="px-3 py-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">همه وضعیت‌ها</option>
+                        <option value="pending">فقط انجام‌نشده‌ها</option>
+                        <option value="completed">فقط تکمیل‌شده‌ها</option>
+                        <option value="critical">فقط موارد حیاتی (Critical)</option>
+                    </select>
+                    <button onclick="toggleAllPhases(true)" class="px-3 py-2.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">باز کردن همه فازها</button>
+                    <button onclick="toggleAllPhases(false)" class="px-3 py-2.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">بستن همه</button>
+                </div>
+            </div>
+
+            <!-- قرص‌های فیلتر واحد سازمانی -->
+            <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                <span class="text-xs font-semibold text-slate-500 ml-1">فیلتر واحد مسئول:</span>
+                <button onclick="setRoleFilter('all')" data-role="all" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-white">همه واحدها</button>
+                <button onclick="setRoleFilter('حقوقی و ثبتی')" data-role="حقوقی و ثبتی" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">حقوقی و ثبتی</button>
+                <button onclick="setRoleFilter('مالی و مالیاتی')" data-role="مالی و مالیاتی" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">مالی و مالیاتی</button>
+                <button onclick="setRoleFilter('فنی و اجرایی')" data-role="فنی و اجرایی" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">فنی و اجرایی</button>
+                <button onclick="setRoleFilter('مدیریتی')" data-role="مدیریتی" class="role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">مدیریتی</button>
+            </div>
+        </section>
+
+        <!-- کانتینر رندر فازها و آیتم‌های چک‌لیست -->
+        <section id="checklist-container" class="space-y-4">
+            <!-- محتوا توسط جاوااسکریپت رندر می‌شود -->
+        </section>
+
+    </main>
+
+    <!-- فوتر -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-5 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>تمامی وضعیت‌ها و یادداشت‌های شما به‌صورت خودکار در حافظه مرورگر (LocalStorage) ذخیره می‌شوند.</div>
+            <div>مبتنی بر ضوابط شورای راهبری فناوری‌ها و تولیدات دانش‌بنیان</div>
+        </div>
+    </footer>
+
+    <!-- مودال تایید بازنشانی (جایگزین confirm استاندارد مرورگر) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="p-2 bg-rose-50 rounded-xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">بازنشانی تمام اطلاعات چک‌لیست</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                آیا مطمئن هستید که می‌خواهید تمامی تیک‌های پیشرفت و یادداشت‌های ثبت‌شده در هر دو چک‌لیست را پاک کنید؟ این عملیات قابل بازگشت نیست.
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">انصراف</button>
+                <button onclick="confirmReset()" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">بله، پاک شود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- باکس پیام شناور (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">عملیات انجام شد</span>
+        </div>
+    </div>
+
+    <script>
+        // داده‌های جامع و دقیق هر دو چک‌لیست بر اساس قوانین ایران
+        const CHECKLIST_DATA = {
+            tab1: {
+                title: "چک‌لیست ۱: دریافت مجوز تأسیس و فعالیت CVC (rtfunds.ir)",
+                phases: [
+                    {
+                        id: "t1-p1",
+                        title: "فاز ۱: بررسی صلاحیت و معماری کنسرسیوم سهامداران (پیش‌نیازها)",
+                        subtitle: "تطبیق ساختار سهامداران مؤسس با دستورالعمل مصوب شورای راهبری",
+                        items: [
+                            {
+                                id: "t1-p1-1",
+                                title: "تأمین حداقل ۳ شخصیت حقوقی مستقل به عنوان سهامداران مؤسس",
+                                role: "حقوقی و ثبتی",
+                                critical: true,
+                                tip: "طبق دستورالعمل کارگروه، حضور حداقل ۳ شخص حقوقی در زمان تأسیس الزامی است. اشخاص حقیقی مجاز به سهامداری در زمان تأسیس نیستند. می‌توانید از دو شرکت تابعه یا شریک تجاری همسو در کنار شرکت مادر استفاده کنید."
+                            },
+                            {
+                                id: "t1-p1-2",
+                                title: "پالایش سهامداران از نظر عدم شمول بانک‌ها و محدودیت‌های بخش دولتی",
+                                role: "حقوقی و ثبتی",
+                                critical: true,
+                                tip: "بانک‌ها، مؤسسات اعتباری و شرکت‌های تابعه آن‌ها مجاز به سهامداری در صندوق‌های پژوهش و فناوری CVC نیستند. همچنین سهم بخش دولتی در کل صندوق باید زیر ۴۹٪ (غیردولتی) بماند."
+                            },
+                            {
+                                id: "t1-p1-3",
+                                title: "احراز کفایت سرمایه ثبتی شرکت‌های سهامدار متناسب با سهم مشارکت",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "سرمایه ثبتی هر یک از شرکت‌های متقاضی سهامداری باید حداقل معادل مبلغ تعهد مشارکت آن‌ها در سرمایه اولیه CVC باشد؛ در غیر این صورت پرونده در غربالگری اولیه دبیرخانه رد می‌شود."
+                            },
+                            {
+                                id: "t1-p1-4",
+                                title: "گردآوری صورت‌های مالی حسابرسی‌شده ۳ سال اخیر و اظهارنامه‌های مالیاتی سهامداران",
+                                role: "مالی و مالیاتی",
+                                critical: false,
+                                tip: "گزارش حسابرس مستقل و بازرس قانونی برای ۳ سال مالی اخیر تمامی شرکت‌های سهامدار (به‌ویژه شرکت مادر) جهت اثبات بنیه مالی و عدم زیان‌ده بودن مزمن الزامی است."
+                            },
+                            {
+                                id: "t1-p1-5",
+                                title: "تأمین و برنامه‌ریزی تعهد حداقل سرمایه اولیه ۲۰۰ میلیارد تومان (۲,۰۰۰ میلیارد ریال)",
+                                role: "مدیریتی",
+                                critical: true,
+                                tip: "مطابق ماده ۸ دستورالعمل، حداقل سرمایه اولیه ۲,۰۰۰ میلیارد ریال (۲۰۰ میلیارد تومان) است که باید به‌صورت نقد و به پول رایج کشور تأمین و حداکثر ظرف یک سال از زمان تأسیس به طور کامل تأدیه شود. استفاده مستقیم یا غیرمستقیم از منابع دولتی یا صندوق نوآوری ممنوع است."
+                            },
+                            {
+                                id: "t1-p1-6",
+                                title: "اخذ مصوبه هیئت‌مدیره هر یک از شرکت‌های سهامدار برای مشارکت نقدی",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "در متن مصوبه هیئت‌مدیره هر شرکت سهامدار باید صراحتاً مبلغ دقیق مشارکت نقدی، درصد سهام در صندوق در شرف تأسیس و نام نماینده تام‌الاختیار قید شود."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t1-p2",
+                        title: "فاز ۲: تدوین مستندات کلیدی و ترکیب مدیریتی",
+                        subtitle: "آماده‌سازی طرح کسب‌وکار (BP) و احراز صلاحیت حرفه‌ای ارکان صندوق",
+                        items: [
+                            {
+                                id: "t1-p2-1",
+                                title: "نگارش طرح کسب‌وکار جامع (Business Plan) و برنامه عملیاتی ۵ ساله CVC",
+                                role: "مدیریتی",
+                                critical: true,
+                                tip: "طرح کسب‌وکار باید شامل: حوزه‌های فناوری هدف هم‌راستا با شرکت مادر، مدل جریان معاملات (Deal Flow)، اندازه تیکت سرمایه‌گذاری، مدل درآمدی صندوق، پیش‌بینی صورت‌های مالی ۵ ساله و استراتژی خروج (Exit) باشد."
+                            },
+                            {
+                                id: "t1-p2-2",
+                                title: "انتخاب ۵ نام پیشنهادی با پیشوند اجباری قانونی",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "نام پیشنهادی باید دقیقاً شامل عبارت «صندوق پژوهش و فناوری غیردولتی سرمایه‌گذاری خطرپذیر شرکتی [نام اختصاصی]» باشد تا هم در کارگروه و هم در اداره ثبت شرکت‌ها تأیید شود."
+                            },
+                            {
+                                id: "t1-p2-3",
+                                title: "تعیین اعضای پیشنهادی هیئت‌مدیره و مدیرعامل واجد صلاحیت تخصصی",
+                                role: "مدیریتی",
+                                critical: true,
+                                tip: "اعضای هیئت‌مدیره اشخاص حقوقی سهامدار هستند که نمایندگان حقیقی خود را معرفی می‌کنند. مدیرعامل پیشنهادی باید دارای مدرک تحصیلی مرتبط و سابقه اجرایی اثبات‌شده در حوزه سرمایه‌گذاری خطرپذیر، مدیریت مالی یا تجاری‌سازی فناوری باشد."
+                            },
+                            {
+                                id: "t1-p2-4",
+                                title: "تکمیل پکیج مدارک ثبتی سهامداران (اساسنامه، آگهی تأسیس، آخرین تغییرات)",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "آخرین آگهی تغییرات مربوط به صاحبان امضای مجاز و اعضای هیئت‌مدیره هر ۳ شرکت سهامدار در روزنامه رسمی باید به‌روز و فاقد تعارض باشد."
+                            },
+                            {
+                                id: "t1-p2-5",
+                                title: "اخذ گواهی عدم سوءپیشینه، سوابق بیمه و مدارک تحصیلی مدیران پیشنهادی",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "برای مدیرعامل و تمامی نمایندگان حقیقی اعضای هیئت‌مدیره، گواهی عدم سوءپیشینه کیفری معتبر، کپی برابر اصل مدارک تحصیلی و سوابق بیمه‌ای/مدیریتی را آماده کنید."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t1-p3",
+                        title: "فاز ۳: ثبت درخواست و اخذ «مجوز تأسیس» از کارگروه",
+                        subtitle: "طی فرآیند ارزیابی دبیرخانه کارگروه دائمی شورای راهبری",
+                        items: [
+                            {
+                                id: "t1-p3-1",
+                                title: "ثبت درخواست اولیه در درگاه ملی مجوزهای کشور (mojavez.ir)",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "ابتدا از طریق درگاه ملی مجوزها عنوان «مجوز تأسیس صندوق پژوهش و فناوری سرمایه‌گذاری خطرپذیر شرکتی» را جستجو و کد رهگیری اولیه را دریافت کنید."
+                            },
+                            {
+                                id: "t1-p3-2",
+                                title: "بارگذاری کامل پرونده در سامانه کارگروه صندوق‌ها (rtfunds.ir)",
+                                role: "فنی و اجرایی",
+                                critical: true,
+                                tip: "پس از هدایت از درگاه ملی مجوزها به سامانه rtfunds.ir، تمامی فرم‌های الکترونیکی، فایل طرح کسب‌وکار، صورت‌های مالی و مدارک هویتی را بدون نقص بارگذاری کنید."
+                            },
+                            {
+                                id: "t1-p3-3",
+                                title: "پاسخ‌گویی و رفع نواقص اعلامی کارشناسان دبیرخانه (مهلت ۳۰ روزه)",
+                                role: "فنی و اجرایی",
+                                critical: false,
+                                tip: "دبیرخانه کارگروه موظف است ظرف ۳۰ روز پرونده را بررسی کند. معمولاً نکات اصلاحی در خصوص مدل مالی BP یا شفاف‌سازی منابع تأمین سرمایه اعلام می‌شود که باید سریعاً پاسخ داده شود."
+                            },
+                            {
+                                id: "t1-p3-4",
+                                title: "حضور در جلسه دفاعیه کارگروه دائمی شورای راهبری",
+                                role: "مدیریتی",
+                                critical: true,
+                                tip: "در جلسه دفاعیه، حضور مدیرعامل پیشنهادی و نماینده ارشد شرکت مادر الزامی است. تمرکز کارگروه بر این است که CVC صرفاً یک پوشش مالیاتی نباشد و برنامه واقعی برای سرمایه‌گذاری خطرپذیر و هم‌افزایی فناورانه داشته باشد."
+                            },
+                            {
+                                id: "t1-p3-5",
+                                title: "دریافت رسمی «مجوز تأسیس» و نامه معرفی به اداره ثبت شرکت‌ها",
+                                role: "حقوقی و ثبتی",
+                                critical: true,
+                                tip: "هشدار: مجوز تأسیس صرفاً مجوز ثبت شرکت در مرجع ثبت شرکت‌هاست و تا پیش از دریافت «مجوز فعالیت»، عقد هرگونه قرارداد سرمایه‌گذاری یا جذب سرمایه ممنوع است."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t1-p4",
+                        title: "فاز ۴: ثبت حقوقی شرکت در اداره ثبت شرکت‌ها",
+                        subtitle: "تأسیس شخصیت حقوقی سهامی خاص منطبق بر اساسنامه نمونه دولت",
+                        items: [
+                            {
+                                id: "t1-p4-1",
+                                title: "تنظیم اساسنامه دقیقاً مطابق «اساسنامه نمونه مصوب هیئت وزیران» بدون هیچ تغییری",
+                                role: "حقوقی و ثبتی",
+                                critical: true,
+                                tip: "هشدار حیاتی: کوچک‌ترین تغییر دستی در متن مواد اساسنامه نمونه صندوق‌های پژوهش و فناوری (حتی تغییر در اختیارات هیئت‌مدیره یا موضوع فعالیت) باعث رد پرونده در مرحله صدور مجوز فعالیت می‌شود."
+                            },
+                            {
+                                id: "t1-p4-2",
+                                title: "ثبت اینترنتی تأسیس شرکت سهامی خاص در سامانه ثبت شرکت‌ها (irsherkat.ssaa.ir)",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "بارگذاری مجوز تأسیس صادره از کارگروه به عنوان مجوز نهاد ناظر در سامانه اداره ثبت شرکت‌ها الزامی است."
+                            },
+                            {
+                                id: "t1-p4-3",
+                                title: "افتتاح حساب بانکی «شرکت در شرف تأسیس» و واریز سرمایه نقدی اولیه",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "حداقل ۳۵٪ سرمایه (و یا کل سرمایه نقدی طبق تعهد مصوب در کارگروه) باید توسط سهامداران حقوقی از حساب‌های رسمی خود به حساب شرکت در شرف تأسیس واریز و گواهی بانکی آن اخذ شود."
+                            },
+                            {
+                                id: "t1-p4-4",
+                                title: "دریافت شناسه ملی، شماره ثبت و انتشار آگهی تأسیس در روزنامه رسمی",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "پس از صدور آگهی تأسیس، بلافاصله هزینه انتشار در روزنامه رسمی کشور (rrk.ir) را پرداخت و نسخه چاپی/الکترونیکی آن را بایگانی کنید."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t1-p5",
+                        title: "فاز ۵: استقرار عملیاتی و اخذ «مجوز فعالیت»",
+                        subtitle: "تکمیل زیرساخت‌های نرم‌افزاری، فیزیکی و حکمرانی برای آغاز به کار",
+                        items: [
+                            {
+                                id: "t1-p5-1",
+                                title: "برگزاری اولین جلسه مجمع عمومی و هیئت‌مدیره جهت تعیین سمت‌ها و حق امضا",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "تعیین رئیس و نایب‌رئیس هیئت‌مدیره، مدیرعامل و صاحبان امضای مجاز اسناد تعهدآور و ثبت صورتجلسه در اداره ثبت شرکت‌ها."
+                            },
+                            {
+                                id: "t1-p5-2",
+                                title: "استقرار محل فیزیکی مستقل دفتر صندوق و تکمیل چارت سازمانی کلیدی",
+                                role: "مدیریتی",
+                                critical: false,
+                                tip: "صندوق باید دارای آدرس مستقل (دارای کد پستی معتبر تجاری/اداری)، تابلو، خط تلفن و حداقل کادر اجرایی شامل مدیرعامل، مدیر سرمایه‌گذاری و مسئول مالی باشد."
+                            },
+                            {
+                                id: "t1-p5-3",
+                                title: "استقرار نرم‌افزار مدیریت عملیات صندوق و اتصال به سامانه «سپاص»",
+                                role: "فنی و اجرایی",
+                                critical: true,
+                                tip: "خرید و استقرار نرم‌افزار تخصصی صندوق‌های پژوهش و فناوری مورد تأیید کارگروه که قابلیت ارسال برخط گزارش‌های عملکردی و مالی به سامانه یکپارچه سپاص را داشته باشد، شرط الزامی صدور مجوز فعالیت است."
+                            },
+                            {
+                                id: "t1-p5-4",
+                                title: "تصویب آیین‌نامه‌های داخلی (سرمایه‌گذاری، معاملات، مالی و منشور کمیته سرمایه‌گذاری)",
+                                role: "مدیریتی",
+                                critical: false,
+                                tip: "تدوین آیین‌نامه کمیته سرمایه‌گذاری (IC) با حضور متخصصان مستقل اکوسیستم برای جلوگیری از کندی بوروکراسی شرکت مادر در تصمیم‌گیری استارتاپی."
+                            },
+                            {
+                                id: "t1-p5-5",
+                                title: "ثبت درخواست مجوز فعالیت در سامانه (rtfunds.ir/activity-permission) و بازدید میدانی",
+                                role: "فنی و اجرایی",
+                                critical: true,
+                                tip: "پس از بارگذاری آگهی تأسیس، گواهی بانکی، اجاره‌نامه/سند دفتر و گواهی استقرار نرم‌افزار سپاص، کارشناسان دبیرخانه جهت بازدید میدانی و راستی‌آزمایی به دفتر صندوق مراجعه می‌کنند."
+                            },
+                            {
+                                id: "t1-p5-6",
+                                title: "دریافت «مجوز فعالیت» رسمی و عضویت در انجمن VC ایران (IRVC)",
+                                role: "مدیریتی",
+                                critical: true,
+                                tip: "با صدور مجوز فعالیت، صندوق رسماً اجازه آغاز عملیات سرمایه‌گذاری را دارد. عضویت در انجمن سرمایه‌گذاری خطرپذیر ایران و شبکه صندوق‌ها برای ایجاد جریان معامله مشترک (Co-investment) توصیه می‌شود."
+                            }
+                        ]
+                    }
+                ]
+            },
+            tab2: {
+                title: "چک‌لیست ۲: ثبت پروژه و دریافت اعتبار مالیاتی (etebar14.ir)",
+                phases: [
+                    {
+                        id: "t2-p1",
+                        title: "فاز ۱: طراحی ساختار حقوقی پروژه و جلوگیری از تله‌های رد اعتبار",
+                        subtitle: "معماری صحیح خط کسب‌وکار جدید برای انطباق کامل با بند (ت) ماده ۱۱",
+                        items: [
+                            {
+                                id: "t2-p1-1",
+                                title: "تفکیک مرز هزینه بین بند (ب) R&D داخلی و بند (ت) سرمایه‌گذاری CVC",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "قانون طلایی: برای یک هزینه واحد نمی‌توان هم‌زمان از هر دو مشوق استفاده کرد. فاز تحقیقات اولیه داخلی (TRL پایین) را در بند (ب) و فاز تجاری‌سازی و خط تولید مستقل را در قالب CVC و بند (ت) تعریف کنید."
+                            },
+                            {
+                                id: "t2-p1-2",
+                                title: "ساختاربندی Business Line جدید در قالب یک شخصیت حقوقی مستقل (Spin-off / Startup)",
+                                role: "حقوقی و ثبتی",
+                                critical: true,
+                                tip: "منابع CVC تحت هیچ شرایطی نمی‌تواند به دپارتمان داخلی شرکت مادر برگردد. خط جدید باید در قالب یک شرکت سهامی خاص مستقل (مثلاً با مشارکت ۴۰-۶۰٪ تیم اجرایی و CVC) تأسیس شود یا روی یک شرکت دانش‌بنیان بیرونی سرمایه‌گذاری شود."
+                            },
+                            {
+                                id: "t2-p1-3",
+                                title: "احراز وضعیت «دانش‌بنیان» یا «طرح فناورانه نوآورانه» شرکت سرمایه‌پذیر",
+                                role: "فنی و اجرایی",
+                                critical: true,
+                                tip: "شرکت مجری خط کسب‌وکار جدید باید یا دارای گواهی دانش‌بنیان معتبر باشد یا طرح آن به عنوان «طرح فناورانه نوآورانه هم‌راستا با اولویت‌های کشور» در دبیرخانه شورای راهبری تصویب شود."
+                            },
+                            {
+                                id: "t2-p1-4",
+                                title: "تضمین مدل «افزایش سرمایه نقدی (Primary Issuance)» و ممنوعیت خرید سهام ثانویه",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "هشدار ممیزی: تزریق پول CVC به شرکت هدف باید منحصراً از محل افزایش سرمایه نقدی و صدور سهام جدید باشد تا پول وارد حساب شرکت هدف شود. خرید سهام از سهامداران قبلی (ثانویه) مطلقاً مشمول اعتبار مالیاتی نیست."
+                            },
+                            {
+                                id: "t2-p1-5",
+                                title: "تنظیم قراردادهای تجاری بین شرکت مادر و شرکت جدید با رعایت ماده ۱۲۹ قانون تجارت",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "اگر شرکت مادر قرار است اولین مشتری (Off-taker) یا توزیع‌کننده محصول خط جدید باشد، قراردادها باید بر مبنای قیمت‌گذاری متعارف بازار (Arm's-Length) و با رعایت تشریفات معاملات اشخاص وابسته تنظیم شوند."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t2-p2",
+                        title: "فاز ۲: تدوین طرح سرمایه‌گذاری و پیش‌تأیید در سامانه etebar14.ir",
+                        subtitle: "ثبت و تصویب طرح پیش از هرگونه جابه‌جایی مالی و هزینه‌کرد",
+                        items: [
+                            {
+                                id: "t2-p2-1",
+                                title: "تدوین پروپوزال سرمایه‌گذاری، برنامه زمان‌بندی (Gantt Chart) و بودجه تفصیلی",
+                                role: "فنی و اجرایی",
+                                critical: false,
+                                tip: "در پروپوزال باید شاخص‌های کلیدی عملکرد (KPI)، خروجی‌های فنی قابل سنجش در هر فاز و نحوه تکمیل زنجیره ارزش به دقت مشخص شوند."
+                            },
+                            {
+                                id: "t2-p2-2",
+                                title: "پالایش دقیق سرفصل‌های هزینه‌کرد مجاز و حذف هزینه‌های غیرقابل قبول",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "هزینه خرید ماشین‌آلات تخصصی (تا ۱۰۰٪ ساخت داخل و ۵۰٪ خارجی در صورت نبود مشابه داخلی)، تجهیزات آزمایشگاهی، نیروی انسانی فنی طرح و مواد اولیه پایلوت مجاز است. خرید زمین، ساختمان اداری، ابنیه عمومی و خودرو از شمول اعتبار خارج است."
+                            },
+                            {
+                                id: "t2-p2-3",
+                                title: "ثبت طرح سرمایه‌گذاری در سامانه اعتبار مالیاتی (etebar14.ir) پیش از هزینه‌کرد",
+                                role: "فنی و اجرایی",
+                                critical: true,
+                                tip: "هشدار حیاتی: هزینه‌هایی که قبل از ثبت و تصویب طرح در سامانه etebar14.ir انجام شده باشند، در ممیزی نهایی پذیرفته نمی‌شوند. حتماً پیش از شروع اجرا، کد رهگیری طرح را دریافت کنید."
+                            },
+                            {
+                                id: "t2-p2-4",
+                                title: "دفاع فنی و مالی از طرح در کارگروه ارزیابی و اخذ تأییدیه سقف اعتبار",
+                                role: "مدیریتی",
+                                critical: true,
+                                tip: "پس از دفاع از طرح در کمیته تخصصی دبیرخانه شورای راهبری، نامه موافقت اولیه و سقف اعتبار مالیاتی مجاز برای طرح صادر می‌شود."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t2-p3",
+                        title: "فاز ۳: انتقال مالی، افزایش سرمایه و ثبت‌های حسابداری",
+                        subtitle: "اجرای دقیق جریان وجوه نقد از شرکت مادر به CVC و سپس به شرکت مجری طرح",
+                        items: [
+                            {
+                                id: "t2-p3-1",
+                                title: "واریز نقدی سرمایه شرکت مادر به حساب CVC با فیش بانکی قابل ردیابی",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "واریز وجه از شرکت مادر به CVC باید به‌صورت نقدی بابت تأسیس یا افزایش سرمایه ثبتی صندوق انجام شود. تسویه از طریق تهاتر مطالبات یا اسناد غیرنقدی در ممیزی مالیاتی با ریسک رد مواجه است."
+                            },
+                            {
+                                id: "t2-p3-2",
+                                title: "برگزاری مجمع عمومی فوق‌العاده افزایش سرمایه در شرکت سرمایه‌پذیر و ثبت در روزنامه رسمی",
+                                role: "حقوقی و ثبتی",
+                                critical: true,
+                                tip: "افزایش سرمایه شرکت مجری خط جدید با مشارکت CVC باید رسماً در اداره ثبت شرکت‌ها ثبت و آگهی روزنامه رسمی آن منتشر شود."
+                            },
+                            {
+                                id: "t2-p3-3",
+                                title: "انعقاد قرارداد سهامداران (SHA) با پرداخت مرحله‌ای (Tranche-based) مبتنی بر KPI",
+                                role: "حقوقی و ثبتی",
+                                critical: false,
+                                tip: "برای کنترل ریسک، واریز سرمایه CVC به شرکت هدف را در ۲ یا ۳ مرحله مشروط به تحقق دستاوردهای فنی و تجاری تعریف کنید."
+                            },
+                            {
+                                id: "t2-p3-4",
+                                title: "تزریق وجوه به شرکت هدف در بازه مجاز و جلوگیری از رسوب پول در حساب CVC",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "طبق ماده ۶ الحاقی آیین‌نامه، منابع تزریق‌شده نباید در حساب صندوق راکد بماند. پول باید مطابق زمان‌بندی مصوب به حساب شرکت سرمایه‌پذیر منتقل و وارد چرخه اجرای طرح شود."
+                            },
+                            {
+                                id: "t2-p3-5",
+                                title: "ایجاد کدینگ و سرفصل‌های حسابداری تفکیکی برای پروژه در دفاتر شرکت سرمایه‌پذیر",
+                                role: "مالی و مالیاتی",
+                                critical: false,
+                                tip: "تمامی دریافت‌ها و پرداخت‌های مربوط به این طرح باید در یک مرکز هزینه / حساب تفصیلی مجزا در نرم‌افزار حسابداری ثبت شوند تا با هزینه‌های جاری شرکت مخلوط نشوند."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t2-p4",
+                        title: "فاز ۴: اجرای طرح، مستندسازی و الزامات سامانه مودیان",
+                        subtitle: "انضباط اسنادی و مالیاتی در طول اجرای خط کسب‌وکار جدید",
+                        items: [
+                            {
+                                id: "t2-p4-1",
+                                title: "کنترل انطباق دقیق هزینه‌ها با ردیف‌های بودجه مصوب (جلوگیری از جریمه ماده ۶)",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "هشدار ماده ۶ الحاقی آیین‌نامه: در صورت انحراف مصرف منابع از طرح مصوب یا عدم اجرای طرح، سازمان امور مالیاتی کل اعتبار مالیاتی اعطاشده را به همراه جرایم قانونی از شرکت مادر مطالبه خواهد کرد."
+                            },
+                            {
+                                id: "t2-p4-2",
+                                title: "دریافت و ثبت تمامی فاکتورهای خرید تجهیزات و خدمات طرح در «سامانه مودیان»",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "الزام قطعی مالیاتی: هیچ فاکتور کاغذی یا خارج از سامانه مودیان (صورتحساب الکترونیکی نوع ۱ یا ۲ معتبر) در راستی‌آزمایی نهایی پذیرفته نخواهد شد."
+                            },
+                            {
+                                id: "t2-p4-3",
+                                title: "بایگانی زنجیره کامل اسناد مثبته برای هر تراکنش (قرارداد تا رسید انبار)",
+                                role: "مالی و مالیاتی",
+                                critical: false,
+                                tip: "برای هر ردیف هزینه یک پوشه کامل شامل: قرارداد رسمی، پیش‌فاکتور، صورتحساب الکترونیکی سامانه مودیان، فیش واریز بانکی از حساب طرح، رسید انبار/صورتجلسه تحویل و گزارش فنی تشکیل دهید."
+                            },
+                            {
+                                id: "t2-p4-4",
+                                title: "ارسال گزارش‌های پیشرفت دوره‌ای فنی و مالی در سامانه etebar14.ir",
+                                role: "فنی و اجرایی",
+                                critical: false,
+                                tip: "در بازه‌های تعیین‌شده در قرارداد طرح، گزارش پیشرفت کار را در سامانه بارگذاری کنید تا در صورت نیاز به اصلاح جزئی در زمان‌بندی یا سرفصل، مجوز اصلاحیه اخذ شود."
+                            }
+                        ]
+                    },
+                    {
+                        id: "t2-p5",
+                        title: "فاز ۵: راستی‌آزمایی نهایی و اعمال اعتبار در اظهارنامه مالیاتی",
+                        subtitle: "تبدیل قطعی سرمایه‌گذاری به کاهش مالیات عملکرد شرکت مادر",
+                        items: [
+                            {
+                                id: "t2-p5-1",
+                                title: "ارائه گزارش نهایی هزینه‌کرد تأییدشده توسط حسابرس معتمد در سامانه etebar14.ir",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "پس از اتمام فاز هزینه‌کرد، صورت‌های مالی و گزارش ویژه حسابرسی هزینه‌کرد طرح را در سامانه بارگذاری کنید."
+                            },
+                            {
+                                id: "t2-p5-2",
+                                title: "دریافت گواهی راستی‌آزمایی نهایی از دبیرخانه شورای راهبری فناوری‌ها و تولیدات دانش‌بنیان",
+                                role: "فنی و اجرایی",
+                                critical: true,
+                                tip: "دبیرخانه شورا پس از بررسی اسناد سامانه مودیان و گزارش حسابرس، میزان قطعی سرمایه‌گذاری مورد تأیید را به صورت سیستمی نهایی می‌کند."
+                            },
+                            {
+                                id: "t2-p5-3",
+                                title: "اطمینان از انتقال سیستمی اطلاعات اعتبار به پایگاه داده سازمان امور مالیاتی",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "پرونده‌های تأییدشده به‌صورت برخط از سوی دبیرخانه شورا به سازمان امور مالیاتی ارسال می‌شوند؛ قبل از تنظیم اظهارنامه، نمایش مبلغ اعتبار در کارپوشه مالیاتی شرکت مادر را استعلام بگیرید."
+                            },
+                            {
+                                id: "t2-p5-4",
+                                title: "اعمال اعتبار مالیاتی در ردیف مربوطه اظهارنامه مالیات بر عملکرد (ماده ۱۰۵)",
+                                role: "مالی و مالیاتی",
+                                critical: true,
+                                tip: "معادل مبلغ سرمایه‌گذاری تأییدشده مستقیماً از مالیات قطعی عملکرد سال تخصیص سرمایه (یا سنوات بعد) شرکت مادر کسر می‌شود. توجه داشته باشید که این اعتبار جایگزین هزینه قابل قبول مالیاتی نیست، بلکه مستقیماً از خودِ مالیات ابرازی/قطعی کم می‌شود."
+                            },
+                            {
+                                id: "t2-p5-5",
+                                title: "انتقال مانده اعتبار استفاده‌نشده به سنوات آتی و بایگانی مفاصاحساب مالیاتی",
+                                role: "مالی و مالیاتی",
+                                critical: false,
+                                tip: "در صورتی که مبلغ اعتبار مالیاتی از مالیات قطعی سال جاری شرکت مادر بیشتر باشد، مانده آن طبق قانون به سال‌های مالی بعد منتقل و قابل استفاده خواهد بود."
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // کلید ذخیره‌سازی در LocalStorage
+        const STORAGE_KEY = 'cvc_tax_credit_dashboard_v1';
+
+        // وضعیت برنامه
+        let state = {
+            activeTab: 'tab1',
+            completed: {}, // { itemId: true }
+            notes: {},     // { itemId: "text" }
+            collapsedPhases: {}, // { phaseId: true }
+            openTips: {},  // { itemId: true }
+            roleFilter: 'all',
+            statusFilter: 'all',
+            searchQuery: ''
+        };
+
+        // تبدیل اعداد انگلیسی به فارسی
+        function toFaDigits(num) {
+            const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return num.toString().replace(/\d/g, x => faDigits[x]);
+        }
+
+        // بارگذاری از حافظه مرورگر
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.error("خطا در بارگذاری وضعیت:", e);
+            }
+        }
+
+        // ذخیره در حافظه مرورگر
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    activeTab: state.activeTab,
+                    completed: state.completed,
+                    notes: state.notes,
+                    collapsedPhases: state.collapsedPhases
+                }));
+            } catch (e) {
+                console.error("خطا در ذخیره‌سازی وضعیت:", e);
+            }
+        }
+
+        // نمایش پیام کوتاه
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // تغییر تب فعال
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            saveState();
+            updateTabStyles();
+            renderChecklist();
+        }
+
+        function updateTabStyles() {
+            const btn1 = document.getElementById('btn-tab-1');
+            const btn2 = document.getElementById('btn-tab-2');
+            const badge1 = document.getElementById('badge-num-1');
+            const badge2 = document.getElementById('badge-num-2');
+            const pill1 = document.getElementById('pill-tab-1');
+            const pill2 = document.getElementById('pill-tab-2');
+
+            if (state.activeTab === 'tab1') {
+                btn1.className = "flex items-center justify-between p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-indigo-950 transition-all text-right shadow-sm";
+                badge1.className = "w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 bg-indigo-600 text-white";
+                pill1.className = "text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 bg-indigo-600 text-white";
+
+                btn2.className = "flex items-center justify-between p-3.5 rounded-xl border-2 border-transparent bg-slate-50 hover:bg-slate-100 text-slate-600 transition-all text-right";
+                badge2.className = "w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 bg-slate-200 text-slate-700";
+                pill2.className = "text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 bg-slate-200 text-slate-700";
+            } else {
+                btn2.className = "flex items-center justify-between p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 text-emerald-950 transition-all text-right shadow-sm";
+                badge2.className = "w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 bg-emerald-600 text-white";
+                pill2.className = "text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 bg-emerald-600 text-white";
+
+                btn1.className = "flex items-center justify-between p-3.5 rounded-xl border-2 border-transparent bg-slate-50 hover:bg-slate-100 text-slate-600 transition-all text-right";
+                badge1.className = "w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 bg-slate-200 text-slate-700";
+                pill1.className = "text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 bg-slate-200 text-slate-700";
+            }
+        }
+
+        // رنگ‌بندی برچسب واحد مسئول
+        function getRoleBadgeStyle(role) {
+            switch (role) {
+                case 'حقوقی و ثبتی':
+                    return 'bg-purple-50 text-purple-700 border-purple-200';
+                case 'مالی و مالیاتی':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'فنی و اجرایی':
+                    return 'bg-sky-50 text-sky-700 border-sky-200';
+                case 'مدیریتی':
+                    return 'bg-amber-50 text-amber-800 border-amber-200';
+                default:
+                    return 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+        }
+
+        // تیک زدن / برداشتن تیک آیتم
+        function toggleItem(itemId) {
+            if (state.completed[itemId]) {
+                delete state.completed[itemId];
+            } else {
+                state.completed[itemId] = true;
+            }
+            saveState();
+            updateStats();
+            renderChecklist();
+        }
+
+        // ذخیره یادداشت شخصی
+        function updateNote(itemId, value) {
+            if (value.trim() === '') {
+                delete state.notes[itemId];
+            } else {
+                state.notes[itemId] = value;
+            }
+            saveState();
+        }
+
+        // باز و بسته کردن نکته اجرایی/هشدار ممیزی
+        function toggleTip(itemId) {
+            state.openTips[itemId] = !state.openTips[itemId];
+            renderChecklist();
+        }
+
+        // باز و بسته کردن فاز
+        function togglePhase(phaseId) {
+            state.collapsedPhases[phaseId] = !state.collapsedPhases[phaseId];
+            saveState();
+            renderChecklist();
+        }
+
+        function toggleAllPhases(expand) {
+            const currentPhases = CHECKLIST_DATA[state.activeTab].phases;
+            currentPhases.forEach(p => {
+                if (expand) {
+                    delete state.collapsedPhases[p.id];
+                } else {
+                    state.collapsedPhases[p.id] = true;
+                }
+            });
+            saveState();
+            renderChecklist();
+        }
+
+        // مدیریت فیلترها
+        function setRoleFilter(role) {
+            state.roleFilter = role;
+            document.querySelectorAll('.role-pill').forEach(btn => {
+                if (btn.dataset.role === role) {
+                    btn.className = "role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-white";
+                } else {
+                    btn.className = "role-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+                }
+            });
+            renderChecklist();
+        }
+
+        function handleFilterChange() {
+            state.searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            state.statusFilter = document.getElementById('status-filter').value;
+            renderChecklist();
+        }
+
+        // به‌روزرسانی آمارها و نوارهای پیشرفت
+        function updateStats() {
+            let t1Total = 0, t1Done = 0;
+            let t2Total = 0, t2Done = 0;
+            let criticalRemaining = 0;
+            let firstCriticalItem = null;
+
+            CHECKLIST_DATA.tab1.phases.forEach(p => {
+                p.items.forEach(item => {
+                    t1Total++;
+                    if (state.completed[item.id]) {
+                        t1Done++;
+                    } else if (item.critical) {
+                        criticalRemaining++;
+                        if (!firstCriticalItem) firstCriticalItem = `چک‌لیست ۱: ${item.title}`;
+                    }
+                });
+            });
+
+            CHECKLIST_DATA.tab2.phases.forEach(p => {
+                p.items.forEach(item => {
+                    t2Total++;
+                    if (state.completed[item.id]) {
+                        t2Done++;
+                    } else if (item.critical) {
+                        criticalRemaining++;
+                        if (!firstCriticalItem) firstCriticalItem = `چک‌لیست ۲: ${item.title}`;
+                    }
+                });
+            });
+
+            const totalAll = t1Total + t2Total;
+            const doneAll = t1Done + t2Done;
+
+            const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+            const pct1 = t1Total ? Math.round((t1Done / t1Total) * 100) : 0;
+            const pct2 = t2Total ? Math.round((t2Done / t2Total) * 100) : 0;
+
+            // کارت کل
+            document.getElementById('overall-percent-badge').textContent = `${toFaDigits(pctAll)}٪`;
+            document.getElementById('overall-completed-count').textContent = toFaDigits(doneAll);
+            document.getElementById('overall-total-count').textContent = toFaDigits(totalAll);
+            document.getElementById('overall-progress-bar').style.width = `${pctAll}%`;
+
+            // کارت تب ۱
+            document.getElementById('tab1-percent-badge').textContent = `${toFaDigits(pct1)}٪`;
+            document.getElementById('tab1-completed-count').textContent = toFaDigits(t1Done);
+            document.getElementById('tab1-total-count').textContent = toFaDigits(t1Total);
+            document.getElementById('tab1-progress-bar').style.width = `${pct1}%`;
+            document.getElementById('pill-tab-1').textContent = `${toFaDigits(t1Done)} / ${toFaDigits(t1Total)}`;
+
+            // کارت تب ۲
+            document.getElementById('tab2-percent-badge').textContent = `${toFaDigits(pct2)}٪`;
+            document.getElementById('tab2-completed-count').textContent = toFaDigits(t2Done);
+            document.getElementById('tab2-total-count').textContent = toFaDigits(t2Total);
+            document.getElementById('tab2-progress-bar').style.width = `${pct2}%`;
+            document.getElementById('pill-tab-2').textContent = `${toFaDigits(t2Done)} / ${toFaDigits(t2Total)}`;
+
+            // کارت گلوگاه‌ها
+            document.getElementById('critical-remaining-count').textContent = toFaDigits(criticalRemaining);
+            const bottleneckEl = document.getElementById('next-bottleneck-text');
+            if (firstCriticalItem) {
+                bottleneckEl.textContent = `اولویت بعدی: ${firstCriticalItem}`;
+            } else {
+                bottleneckEl.textContent = "تبریک! تمامی اقدامات حیاتی هر دو مسیر تکمیل شده‌اند.";
+            }
+        }
+
+        // رندر اصلی چک‌لیست
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            const currentTabObj = CHECKLIST_DATA[state.activeTab];
+            const accentColor = state.activeTab === 'tab1' ? 'indigo' : 'emerald';
+
+            let html = '';
+            let totalVisibleItems = 0;
+
+            currentTabObj.phases.forEach((phase, index) => {
+                // محاسبه پیشرفت واقعی فاز (بدون اثر فیلتر)
+                const phaseTotal = phase.items.length;
+                const phaseDone = phase.items.filter(i => state.completed[i.id]).length;
+                const phasePct = Math.round((phaseDone / phaseTotal) * 100);
+
+                // فیلتر کردن آیتم‌های فاز
+                const filteredItems = phase.items.filter(item => {
+                    const isDone = !!state.completed[item.id];
+                    const userNote = (state.notes[item.id] || '').toLowerCase();
+
+                    // فیلتر واحد
+                    if (state.roleFilter !== 'all' && item.role !== state.roleFilter) return false;
+
+                    // فیلتر وضعیت
+                    if (state.statusFilter === 'pending' && isDone) return false;
+                    if (state.statusFilter === 'completed' && !isDone) return false;
+                    if (state.statusFilter === 'critical' && !item.critical) return false;
+
+                    // فیلتر جستجو
+                    if (state.searchQuery) {
+                        const matchTitle = item.title.toLowerCase().includes(state.searchQuery);
+                        const matchTip = item.tip.toLowerCase().includes(state.searchQuery);
+                        const matchNote = userNote.includes(state.searchQuery);
+                        if (!matchTitle && !matchTip && !matchNote) return false;
+                    }
+
+                    return true;
+                });
+
+                if (filteredItems.length === 0) return;
+                totalVisibleItems += filteredItems.length;
+
+                const isCollapsed = !!state.collapsedPhases[phase.id];
+
+                html += `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden transition-all">
+                    <!-- هدر فاز -->
+                    <div onclick="togglePhase('${phase.id}')" class="p-4 sm:p-5 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/60 select-none">
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 w-7 h-7 rounded-lg bg-white border border-slate-200 shadow-xs flex items-center justify-center text-slate-600 shrink-0 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-sm sm:text-base font-bold text-slate-900">${phase.title}</h2>
+                                    ${phasePct === 100 ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">تکمیل شده ✓</span>' : ''}
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">${phase.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 self-end sm:self-center shrink-0">
+                            <div class="text-left">
+                                <span class="text-xs font-bold text-slate-700">${toFaDigits(phaseDone)} از ${toFaDigits(phaseTotal)}</span>
+                                <span class="text-[11px] text-slate-400 mr-1">(${toFaDigits(phasePct)}٪)</span>
+                            </div>
+                            <div class="w-24 bg-slate-200 rounded-full h-2 overflow-hidden">
+                                <div class="bg-${accentColor}-600 h-2 rounded-full transition-all duration-300" style="width: ${phasePct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- لیست آیتم‌های فاز -->
+                    <div class="phase-body divide-y divide-slate-100 ${isCollapsed ? 'hidden' : 'block'}">
+                        ${filteredItems.map(item => {
+                            const isChecked = !!state.completed[item.id];
+                            const isTipOpen = !!state.openTips[item.id];
+                            const noteVal = state.notes[item.id] || '';
+                            const roleStyle = getRoleBadgeStyle(item.role);
+
+                            return `
+                            <div class="p-4 sm:p-5 transition-colors ${isChecked ? 'bg-emerald-50/30' : 'hover:bg-slate-50/50'}">
+                                <div class="flex items-start gap-3.5">
+                                    <!-- چک‌باکس سفارشی -->
+                                    <label class="checkbox-wrapper relative flex items-center justify-center cursor-pointer mt-0.5 shrink-0">
+                                        <input type="checkbox" class="sr-only" ${isChecked ? 'checked' : ''} onchange="toggleItem('${item.id}')">
+                                        <div class="w-6 h-6 rounded-lg border-2 border-slate-300 bg-white flex items-center justify-center transition-colors shadow-2xs">
+                                            <svg class="check-svg w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        </div>
+                                    </label>
+
+                                    <!-- محتوای آیتم -->
+                                    <div class="flex-1 min-w-0 space-y-2.5">
+                                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+                                            <span onclick="toggleItem('${item.id}')" class="text-sm font-semibold cursor-pointer leading-relaxed transition ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}">
+                                                ${item.title}
+                                            </span>
+
+                                            <!-- برچسب‌ها و دکمه نکته اجرایی -->
+                                            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                                ${item.critical ? `
+                                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                                        حیاتی
+                                                    </span>
+                                                ` : `
+                                                    <span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                                                        استاندارد
+                                                    </span>
+                                                `}
+
+                                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${roleStyle}">
+                                                    ${item.role}
+                                                </span>
+
+                                                <button onclick="toggleTip('${item.id}')" class="no-print inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md transition ${isTipOpen ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-amber-50/80 hover:bg-amber-100 text-amber-800 border border-amber-200/80'}">
+                                                    <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                    ${isTipOpen ? 'بستن نکته ممیزی' : 'نکته اجرایی / هشدار ممیزی'}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- کشوی نکته اجرایی و هشدار ممیزی -->
+                                        <div class="tip-drawer ${isTipOpen ? 'block' : 'hidden'} bg-amber-50/80 border-r-4 border-amber-500 rounded-l-xl p-3 text-xs text-amber-950 leading-relaxed">
+                                            <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                                                <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                                                راهنمای عملی و استاندارد ممیزی:
+                                            </div>
+                                            ${item.tip}
+                                        </div>
+
+                                        <!-- فیلد یادداشت شخصی / شماره پیگیری / تاریخ -->
+                                        <div class="flex items-center gap-2 pt-0.5">
+                                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                            <input type="text"
+                                                value="${noteVal.replace(/"/g, '&quot;')}"
+                                                oninput="updateNote('${item.id}', this.value)"
+                                                placeholder="ثبت یادداشت داخلی، کد رهگیری سامانه، نام مسئول یا تاریخ اقدام..."
+                                                class="w-full text-xs bg-transparent border-b border-dashed border-slate-200 focus:border-brand-500 focus:outline-none py-1 text-slate-600 placeholder:text-slate-400 transition">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                `;
+            });
+
+            if (totalVisibleItems === 0) {
+                html = `
+                <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 space-y-2">
+                    <div class="text-slate-400 font-bold text-sm">هیچ موردی مطابق با فیلترهای انتخابی شما یافت نشد.</div>
+                    <button onclick="resetFilters()" class="text-xs font-semibold text-brand-600 hover:underline">پاک کردن فیلترها و نمایش همه موارد</button>
+                </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function resetFilters() {
+            state.searchQuery = '';
+            state.statusFilter = 'all';
+            document.getElementById('search-input').value = '';
+            document.getElementById('status-filter').value = 'all';
+            setRoleFilter('all');
+        }
+
+        // خروجی پشتیبان JSON
+        function exportJSON() {
+            const exportObj = {
+                exportedAt: new Date().toISOString(),
+                app: "داشبورد CVC طبیعت",
+                completed: state.completed,
+                notes: state.notes
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `tabiat-cvc-checklist-backup-${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("فایل پشتیبان با موفقیت دانلود شد.");
+        }
+
+        // بازیابی فایل JSON
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.completed || parsed.notes) {
+                        state.completed = parsed.completed || {};
+                        state.notes = parsed.notes || {};
+                        saveState();
+                        updateStats();
+                        renderChecklist();
+                        showToast("اطلاعات فایل پشتیبان با موفقیت بازیابی شد.");
+                    } else {
+                        showToast("ساختار فایل انتخاب‌شده معتبر نیست.");
+                    }
+                } catch (err) {
+                    showToast("خطا در خواندن فایل JSON.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // مدیریت مودال بازنشانی
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            state.completed = {};
+            state.notes = {};
+            saveState();
+            updateStats();
+            renderChecklist();
+            closeResetModal();
+            showToast("تمامی تیک‌ها و یادداشت‌ها بازنشانی شدند.");
+        }
+
+        // راه‌اندازی اولیه
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateTabStyles();
+            updateStats();
+            renderChecklist();
+        });
+    </script>
+</body>
+</html>
